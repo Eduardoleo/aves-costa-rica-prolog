@@ -10,7 +10,7 @@ Consulta de características de aves con Flask, Prolog y respuestas de Azure Ope
 - Implementado con verificación mínima: cliente Azure; una única petición corta respondió correctamente.
 - Simulado: cinco casos fijos por color; se marcan como simulados.
 - Implementado sin verificar de punta a punta: consultas Prolog, búsqueda por formulario y flujos de imagen.
-- Pendiente: seguridad de términos Prolog, evaluación de calidad de sugerencias y fijación de versiones de dependencias.
+- Pendiente: seguridad de términos Prolog y evaluación de calidad de sugerencias. Las versiones de las dependencias quedaron fijadas el 11-12-2026.
 
 ## Equipo y contribuciones
 
@@ -44,8 +44,12 @@ La cuota 429 provoca un unico reintento despues de dos segundos y, si persiste, 
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Limitaciones: las consultas Prolog interpoladas y los flujos completos siguen pendientes de revision. Los casos demo son simulados. Dependencias sin versiones fijadas. No se presenta como un clasificador visual validado.
+Limitaciones: las consultas Prolog interpoladas y los flujos completos siguen pendientes de revision. Los casos demo son simulados. Las dependencias tienen versiones fijas en requirements.txt desde el 11-12-2026, directas y transitivas; se comprobó una instalación limpia en un entorno nuevo. No se presenta como un clasificador visual validado.
 
 ## Verificacion de esta copia (1 de octubre de 2026)
 
 Dos pruebas offline correctas: cinco colores demo y un reintento ante 429 simulado. Pagina inicial en modo demo: HTTP 200 con Flask test_client y SWI-Prolog disponible. Una unica llamada minima a Azure: respuesta correcta; no demuestra precision ni valida los flujos completos. La prueba real no tuvo reintentos.
+
+## Integración continua
+
+`.github/workflows/ci.yml` se ejecuta en cada PR y en cada push a `main`, y no publica nada. Con Python 3.13 y SWI-Prolog de Ubuntu instala `requirements.txt` y ejecuta las pruebas unitarias. Después hace una prueba de humo HTTP en modo demo, sin Azure (`.github/scripts/smoke_http.py`). También ejecuta `pip-audit`, que falla si encuentra vulnerabilidades, gitleaks sobre todo el historial y la revisión de dependencias de cada PR. Los permisos son de solo lectura y las acciones están fijadas por SHA.
