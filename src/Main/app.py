@@ -11,6 +11,8 @@ import logging
 import os
 
 app = Flask(__name__, template_folder="Templates")
+# 5 MiB para la imagen + margen acotado para el formulario multipart.
+app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
 registro = logging.getLogger("aves")
 MENSAJE_ERROR_BUSQUEDA = "No se pudo completar la búsqueda. Intente de nuevo más tarde."
 
@@ -205,7 +207,12 @@ def buscar_formulario():
 
         imagen = request.files.get("imagen")
         if imagen and imagen.filename:
+            valido, mensaje = validar_imagen(imagen)
+            if not valido:
+                return pagina(mensaje, 400)
             rgb = obtener_color_dominante(imagen.stream)
+            if rgb is None:
+                return pagina("No se pudo leer la imagen.", 400)
             if rgb:
                 color_detectado = convertir_rgb_a_nombre(rgb)
                 print(f"Color detectado de imagen: {color_detectado}")
@@ -438,9 +445,13 @@ def identificar_desde_imagen():
     if not imagen or not imagen.filename:
         return jsonify({"error": "No se proporcionó imagen"}), 400
 
+    valido, mensaje = validar_imagen(imagen)
+    if not valido:
+        return jsonify({"error": mensaje}), 400
+
     rgb = obtener_color_dominante(imagen.stream)
     if not rgb:
-        return jsonify({"error": "No se pudo obtener el color principal"}), 500
+        return jsonify({"error": "No se pudo obtener el color principal"}), 400
 
     color_nombre = convertir_rgb_a_nombre(rgb)
     print(f"Color detectado: {color_nombre}")
